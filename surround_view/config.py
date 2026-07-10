@@ -13,6 +13,7 @@ class CameraConfig:
     topic: str
     path: Path
     intrinsic: str | int | None = None
+    layout: tuple[float, float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class GridConfig:
     square_size_m: float = 0.4
     pixels_per_meter: float = 150.0
     origin_px: tuple[float, float] = (360.0, 280.0)
+    orientation_marker: str = "red"
 
 
 @dataclass(frozen=True)
@@ -45,12 +47,21 @@ class OutputConfig:
 
 
 @dataclass(frozen=True)
+class RuntimeConfig:
+    sync_slop_sec: float = 0.12
+    queue_size: int = 5
+    capture_timeout_sec: float = 15.0
+    opencv_threads: int = 0
+
+
+@dataclass(frozen=True)
 class AppConfig:
     source_path: Path
     cameras: tuple[CameraConfig, ...]
     grid: GridConfig
     feature: FeatureConfig
     output: OutputConfig
+    runtime: RuntimeConfig
     intrinsic_file: Path | None
     calibration_file: Path
     manual_pairs: tuple[tuple[str, str], ...] = field(default_factory=tuple)
@@ -80,15 +91,28 @@ def load_config(path: str | Path) -> AppConfig:
     camera_rows = raw.get("cameras", [])
     if len(camera_rows) < 2:
         raise ValueError(f"at least two cameras are required, got {len(camera_rows)}")
-    cameras = tuple(
-        CameraConfig(
-            name=str(item["name"]),
-            topic=str(item.get("topic", f"/{item['name']}/image_raw")),
-            path=_resolve(base, item.get("path", f"../data/{item['name']}.png")),
-            intrinsic=item.get("intrinsic"),
+    cameras_list = []
+    for item in camera_rows:
+        layout_raw = item.get("layout")
+        layout = None
+        if layout_raw is not None:
+            layout = (
+                float(layout_raw.get("x", 0.5)),
+                float(layout_raw.get("y", 0.5)),
+                float(layout_raw.get("yaw_deg", 0.0)),
+            )
+            if not 0.0 <= layout[0] <= 1.0 or not 0.0 <= layout[1] <= 1.0:
+                raise ValueError(f"camera {item['name']} layout x/y must be between 0 and 1")
+        cameras_list.append(
+            CameraConfig(
+                name=str(item["name"]),
+                topic=str(item.get("topic", f"/{item['name']}/image_raw")),
+                path=_resolve(base, item.get("path", f"../data/{item['name']}.png")),
+                intrinsic=item.get("intrinsic"),
+                layout=layout,
+            )
         )
-        for item in camera_rows
-    )
+    cameras = tuple(cameras_list)
     names = [camera.name for camera in cameras]
     if len(set(names)) != len(names):
         raise ValueError("camera names must be unique")
@@ -99,6 +123,7 @@ def load_config(path: str | Path) -> AppConfig:
         square_size_m=float(grid_raw.get("square_size_m", 0.4)),
         pixels_per_meter=float(grid_raw.get("pixels_per_meter", 150.0)),
         origin_px=_pair(grid_raw.get("origin_px", [360, 280]), "origin_px", float),
+        orientation_marker=str(grid_raw.get("orientation_marker", "red")).lower(),
     )
     if min(grid.inner_corners) < 3 or grid.square_size_m <= 0 or grid.pixels_per_meter <= 0:
         raise ValueError("grid values must be positive and inner_corners must be at least 3x3")
@@ -127,6 +152,16 @@ def load_config(path: str | Path) -> AppConfig:
     if min(output.size) <= 0 or len(output.car_mask_color) != 3:
         raise ValueError("output size and car_mask_color are invalid")
 
+    runtime_raw = raw.get("runtime", {})
+    runtime = RuntimeConfig(
+        sync_slop_sec=float(runtime_raw.get("sync_slop_sec", 0.12)),
+        queue_size=int(runtime_raw.get("queue_size", 5)),
+        capture_timeout_sec=float(runtime_raw.get("capture_timeout_sec", 15.0)),
+        opencv_threads=int(runtime_raw.get("opencv_threads", 0)),
+    )
+    if runtime.sync_slop_sec <= 0 or runtime.queue_size < 2 or runtime.capture_timeout_sec <= 0:
+        raise ValueError("runtime sync_slop_sec/queue_size/capture_timeout_sec are invalid")
+
     intrinsic_value = raw.get("intrinsic_file")
     intrinsic_file = _resolve(base, intrinsic_value) if intrinsic_value else None
     calibration_file = _resolve(
@@ -146,6 +181,7 @@ def load_config(path: str | Path) -> AppConfig:
         grid=grid,
         feature=feature,
         output=output,
+        runtime=runtime,
         intrinsic_file=intrinsic_file,
         calibration_file=calibration_file,
         manual_pairs=pairs,

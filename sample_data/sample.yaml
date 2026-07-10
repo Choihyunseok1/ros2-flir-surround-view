@@ -5,30 +5,58 @@ cameras:
   topic: /cam_0/image_raw
   path: cam_0.png
   intrinsic: null
+  layout:
+    x: 0.5
+    y: 0.1
+    yaw_deg: -90.0
 - name: cam_1
   topic: /cam_1/image_raw
   path: cam_1.png
   intrinsic: null
+  layout:
+    x: 0.813
+    y: 0.251
+    yaw_deg: -38.6
 - name: cam_2
   topic: /cam_2/image_raw
   path: cam_2.png
   intrinsic: null
+  layout:
+    x: 0.89
+    y: 0.589
+    yaw_deg: 12.9
 - name: cam_3
   topic: /cam_3/image_raw
   path: cam_3.png
   intrinsic: null
+  layout:
+    x: 0.674
+    y: 0.86
+    yaw_deg: 64.3
 - name: cam_4
   topic: /cam_4/image_raw
   path: cam_4.png
   intrinsic: null
+  layout:
+    x: 0.326
+    y: 0.86
+    yaw_deg: 115.7
 - name: cam_5
   topic: /cam_5/image_raw
   path: cam_5.png
   intrinsic: null
+  layout:
+    x: 0.11
+    y: 0.589
+    yaw_deg: 167.1
 - name: cam_6
   topic: /cam_6/image_raw
   path: cam_6.png
   intrinsic: null
+  layout:
+    x: 0.187
+    y: 0.251
+    yaw_deg: 218.6
 calibration:
   grid:
     inner_corners:
@@ -39,6 +67,7 @@ calibration:
     origin_px:
     - 370
     - 300
+    orientation_marker: red
   feature_fallback:
     enabled: true
     max_features: 4000
@@ -82,3 +111,8 @@ output:
   - 42
   - 42
   - 46
+runtime:
+  sync_slop_sec: 0.12
+  queue_size: 5
+  capture_timeout_sec: 15
+  opencv_threads: 0

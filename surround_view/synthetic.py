@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import cv2
@@ -34,6 +35,8 @@ def make_bev(width: int = 1280, height: int = 960) -> np.ndarray:
         (245, 245, 245),
         6,
     )
+    # Asymmetric red orientation mark: nearest inner corner becomes the common BEV origin.
+    cv2.circle(image, (outer_x - 25, outer_y - 25), 18, (20, 20, 245), -1, cv2.LINE_AA)
 
     for index, point in enumerate(((150, 180), (1080, 180), (1120, 760), (180, 790))):
         cv2.circle(image, point, 30 + 4 * index, (40 + 40 * index, 210, 220 - 35 * index), -1)
@@ -110,6 +113,11 @@ def generate_dataset(
                 "topic": f"/{name}/image_raw",
                 "path": image_name,
                 "intrinsic": None,
+                "layout": {
+                    "x": round(0.5 + 0.4 * math.cos(-math.pi / 2 + 2 * math.pi * index / camera_count), 3),
+                    "y": round(0.5 + 0.4 * math.sin(-math.pi / 2 + 2 * math.pi * index / camera_count), 3),
+                    "yaw_deg": round(-90 + 360 * index / camera_count, 1),
+                },
             }
         )
         ground_truth[name] = camera_to_bev.tolist()
@@ -124,6 +132,7 @@ def generate_dataset(
                 "square_size_m": 0.4,
                 "pixels_per_meter": 150,
                 "origin_px": [370, 300],
+                "orientation_marker": "red",
             },
             "feature_fallback": {
                 "enabled": True,
@@ -146,6 +155,12 @@ def generate_dataset(
             "exposure_compensation": True,
             "car_mask": [[535, 390], [745, 390], [745, 570], [535, 570]],
             "car_mask_color": [42, 42, 46],
+        },
+        "runtime": {
+            "sync_slop_sec": 0.12,
+            "queue_size": 5,
+            "capture_timeout_sec": 15,
+            "opencv_threads": 0,
         },
     }
     config_path = root / "sample.yaml"
