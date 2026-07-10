@@ -38,6 +38,7 @@ Use `전체 진단` and read its `조치:` text before changing anything. Use th
 - `surround_view/composer.py`: optimized one-remap-per-camera runtime.
 - `surround_view/doctor.py`: actionable readiness diagnostics.
 - `docs/FAILURE_GUIDE_KO.md`: operator troubleshooting.
+- `docs/guidebook/ROS2_FLIR_Surround_View_실차_가이드북.pdf`: detailed 28-page field guide; rebuild with `scripts/build_guidebook.sh` after guide source or committed assets change.
 - `sample_data/`: committed 7-camera end-to-end reference.
 
 ## Required checks after code changes

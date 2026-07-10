@@ -2,6 +2,8 @@
 
 ROS2 Humble 차량 PC에서 동일 모델 FLIR 카메라 여러 대의 영상을 평면 homography로 정렬하는 수업용 주차 surround-view MVP입니다. 기본 설정은 7대지만 `cameras` 목록은 2대 이상이면 자유롭게 증감할 수 있습니다.
 
+📘 **상세 실차 작업서:** [ROS2 FLIR Surround View 실차 설치·보정 가이드북 PDF](docs/guidebook/ROS2_FLIR_Surround_View_실차_가이드북.pdf) — 실제 UI 화면, 7대 예시 과정, BEV 직접 조정, 실패 진단과 현장 팁을 포함한 A4 28쪽 문서입니다.
+
 ![7-camera synthetic calibration 결과](sample_data/result_preview.jpg)
 
 정밀 3D 측정, 차량 자세 추정, 자율주차 제어를 목표로 하지 않습니다. 평평한 바닥에서 카메라를 고정한 뒤, 큰 체커보드형 바닥 격자를 한 번 촬영하고 저장된 homography를 계속 재사용하는 구조입니다.

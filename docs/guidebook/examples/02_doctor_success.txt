@@ -1,0 +1,15 @@
+# committed sample_data 7-camera 검증 세션
+[OK] config: 카메라 7대, 출력 1280x960
+[OK] intrinsic: flir_intrinsic_calibration.txt 파싱 성공
+[OK] cam_0: 640x480, 밝기 79, 선명도 1199
+[OK] cam_1: 640x480, 밝기 84, 선명도 1425
+[OK] cam_2: 640x480, 밝기 90, 선명도 1621
+[OK] cam_3: 640x480, 밝기 93, 선명도 1510
+[OK] cam_4: 640x480, 밝기 101, 선명도 1936
+[OK] cam_5: 640x480, 밝기 105, 선명도 2082
+[OK] cam_6: 640x480, 밝기 108, 선명도 2200
+[OK] calibration: 7대 homography 사용 가능
+[OK] 성능: 고정 remap/feather 캐시 예상 82 MiB
+[OK] cam_0: ROS topic 발견: /cam_0/image_raw
+... cam_1 ~ cam_6 모두 sensor_msgs/msg/Image 확인 ...
+요약: FAIL 0, WARN 0, OK 17

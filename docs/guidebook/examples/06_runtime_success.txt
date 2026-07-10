@@ -1,0 +1,7 @@
+# committed sample_data를 모의 ROS 7-topic으로 발행한 통합 검증
+[INFO] [surround_view]: Ready: 7 cameras -> /surround_view/image
+[INFO] [surround_view]: First BEV published in 935 ms; remap cache 82.0 MiB
+
+# 다음으로 확인
+ros2 topic hz /surround_view/image
+ros2 topic echo /surround_view/image --field height --once

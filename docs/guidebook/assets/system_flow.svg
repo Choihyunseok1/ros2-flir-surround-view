@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="850" viewBox="0 0 1600 850">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071426"/><stop offset="1" stop-color="#14213d"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity=".28"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#93c5fd"/></marker>
+    <style>
+      text{font-family:'Noto Sans CJK KR',sans-serif;fill:#e5eefc}.title{font-size:42px;font-weight:700}.step{font-size:26px;font-weight:700}.body{font-size:19px;fill:#cbd5e1}.small{font-size:17px;fill:#bae6fd}.num{font-size:24px;font-weight:800;fill:white}.line{stroke:#93c5fd;stroke-width:5;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="850" rx="34" fill="url(#bg)"/>
+  <text x="80" y="85" class="title">실차 운영 흐름 — 사용자는 세 단계만</text>
+  <text x="82" y="125" class="body">설정과 진단은 한 화면, 수동 조정은 자동이 부족할 때만 실행</text>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(70 205)"><rect width="300" height="205" rx="24" fill="#172554" stroke="#3b82f6" stroke-width="3"/><circle cx="42" cy="42" r="24" fill="url(#blue)"/><text x="34" y="51" class="num">0</text><text x="30" y="95" class="step">간편 설정</text><text x="30" y="132" class="body">대수 · 이름 · topic · path</text><text x="30" y="163" class="body">출력 크기 · 전체 화면 확인</text></g>
+    <g transform="translate(465 205)"><rect width="300" height="205" rx="24" fill="#0f2f3b" stroke="#22d3ee" stroke-width="3"/><circle cx="42" cy="42" r="24" fill="#0891b2"/><text x="34" y="51" class="num">1</text><text x="30" y="95" class="step">동기 촬영</text><text x="30" y="132" class="body">모든 ROS Image topic 수신</text><text x="30" y="163" class="body">timestamp 차이 ≤ 120 ms</text></g>
+    <g transform="translate(860 205)"><rect width="300" height="205" rx="24" fill="#102f29" stroke="#34d399" stroke-width="3"/><circle cx="42" cy="42" r="24" fill="#059669"/><text x="34" y="51" class="num">2</text><text x="30" y="95" class="step">자동 보정</text><text x="30" y="132" class="body">격자 + 빨간 방향 마커</text><text x="30" y="163" class="body">특징점/RANSAC 자동 폴백</text></g>
+    <g transform="translate(1255 205)"><rect width="275" height="205" rx="24" fill="#2e2142" stroke="#c084fc" stroke-width="3"/><circle cx="42" cy="42" r="24" fill="#9333ea"/><text x="34" y="51" class="num">3</text><text x="30" y="95" class="step">실시간 시작</text><text x="30" y="132" class="body">저장 homography 재사용</text><text x="30" y="163" class="body">BEV topic + UI preview</text></g>
+  </g>
+  <path d="M370 308 H450" class="line"/><path d="M765 308 H845" class="line"/><path d="M1160 308 H1240" class="line"/>
+
+  <g transform="translate(255 540)" filter="url(#shadow)">
+    <rect width="1090" height="225" rx="26" fill="#0b1220" stroke="#475569" stroke-width="2"/>
+    <text x="38" y="55" class="step">자동 결과가 부족할 때만</text>
+    <rect x="40" y="84" width="300" height="102" rx="18" fill="#3b2512" stroke="#f59e0b" stroke-width="2"/>
+    <text x="65" y="124" class="step" style="font-size:23px">최소 수동 대응점</text><text x="65" y="158" class="body">같은 바닥점 4쌍 이상</text>
+    <path d="M355 135 H430" class="line"/>
+    <rect x="445" y="84" width="300" height="102" rx="18" fill="#311b3f" stroke="#e879f9" stroke-width="2"/>
+    <text x="470" y="124" class="step" style="font-size:23px">BEV 직접 편집</text><text x="470" y="158" class="body">이동 · 모서리 · 회전 · 크기</text>
+    <path d="M760 135 H835" class="line"/>
+    <rect x="850" y="84" width="200" height="102" rx="18" fill="#12302a" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="875" y="124" class="step" style="font-size:23px">저장·재사용</text><text x="875" y="158" class="body">다음 실행 즉시</text>
+  </g>
+  <path d="M1010 410 C1010 470 800 470 800 525" class="line"/>
+  <text x="1035" y="480" class="small">preview 경계가 어긋날 때</text>
+</svg>

@@ -2,6 +2,8 @@
 
 차량 PC에서 코드를 다시 작성할 필요가 없습니다.
 
+화면과 예시를 보며 진행하려면 [상세 실차 가이드북 PDF](docs/guidebook/ROS2_FLIR_Surround_View_실차_가이드북.pdf)를 먼저 여세요.
+
 ## 최초 한 번
 
 ```bash

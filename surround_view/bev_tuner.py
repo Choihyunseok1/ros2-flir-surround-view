@@ -13,6 +13,7 @@ from .calibration import AutoCalibrator, CalibrationError, load_calibration, sav
 from .cli import load_images
 from .composer import SurroundComposer
 from .config import load_config
+from .ui import UI_FONT, apply_ui_style
 
 
 class BevTuner:
@@ -24,6 +25,7 @@ class BevTuner:
         self.ttk = ttk
         self.messagebox = messagebox
         self.root = root
+        apply_ui_style(root)
         self.config = config
         self.calibration = copy.deepcopy(calibration)
         self.engine = AutoCalibrator(config)
@@ -68,7 +70,7 @@ class BevTuner:
 
         controls = ttk.Frame(main, padding=(12, 0, 0, 0), width=310)
         controls.pack(side="right", fill="both", expand=True)
-        ttk.Label(controls, text="BEV 레이어 선택", font=("Sans", 14, "bold")).pack(anchor="w")
+        ttk.Label(controls, text="BEV 레이어 선택", font=(UI_FONT, 14, "bold")).pack(anchor="w")
         selector = ttk.Combobox(
             controls,
             textvariable=self.selected,
