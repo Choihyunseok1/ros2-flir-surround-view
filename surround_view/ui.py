@@ -19,6 +19,25 @@ from .calibration import load_calibration
 from .config import load_config
 
 
+UI_FONT = "Noto Sans CJK KR"
+
+
+def apply_ui_style(root):
+    from tkinter import ttk
+
+    root.option_add("*Font", (UI_FONT, 10))
+    style = ttk.Style(root)
+    if "clam" in style.theme_names():
+        style.theme_use("clam")
+    style.configure("TButton", padding=(8, 6))
+    style.configure("Accent.TButton", foreground="white", background="#2563eb")
+    style.map("Accent.TButton", background=[("active", "#1d4ed8")])
+    style.configure("Treeview", rowheight=25)
+    style.configure("Treeview.Heading", font=(UI_FONT, 10, "bold"))
+    style.configure("TLabelframe.Label", font=(UI_FONT, 10, "bold"))
+    return style
+
+
 def default_config_path() -> Path:
     candidates = [
         Path("~/.config/surround_view/config/vehicle.yaml").expanduser(),
@@ -81,7 +100,7 @@ class SettingsDialog:
         self.canvas.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
         for column, text, width in ((0, "이름", 18), (1, "ROS Image topic", 34), (2, "촬영 이미지 경로", 48)):
-            ttk.Label(self.rows_frame, text=text, font=("Sans", 10, "bold")).grid(row=0, column=column, padx=4, pady=5, sticky="w")
+            ttk.Label(self.rows_frame, text=text, font=(UI_FONT, 10, "bold")).grid(row=0, column=column, padx=4, pady=5, sticky="w")
         self.rows = []
         for camera in self.raw.get("cameras", []):
             self.add_row(camera)
@@ -185,6 +204,7 @@ class CameraOverviewDialog:
 
         self.photos = []
         window = tk.Toplevel(parent)
+        self.window = window
         window.title(f"전체 카메라 확인 · {len(config.cameras)}대")
         window.geometry("1180x820")
         window.transient(parent)
@@ -251,6 +271,7 @@ class SurroundUI:
         self.ttk = ttk
         self.messagebox = messagebox
         self.root = root
+        apply_ui_style(root)
         self.config_path = config_path
         self.events: queue.Queue = queue.Queue()
         self.task: subprocess.Popen | None = None
@@ -268,9 +289,9 @@ class SurroundUI:
 
         header = ttk.Frame(root, padding=10)
         header.pack(fill="x")
-        ttk.Label(header, text="FLIR 주차 Surround View", font=("Sans", 18, "bold")).pack(side="left")
+        ttk.Label(header, text="FLIR 주차 Surround View", font=(UI_FONT, 18, "bold")).pack(side="left")
         self.state_text = tk.StringVar(value="준비 중")
-        ttk.Label(header, textvariable=self.state_text, foreground="#1d4ed8", font=("Sans", 11, "bold")).pack(side="right")
+        ttk.Label(header, textvariable=self.state_text, foreground="#1d4ed8", font=(UI_FONT, 11, "bold")).pack(side="right")
 
         path_row = ttk.Frame(root, padding=(10, 0, 10, 8))
         path_row.pack(fill="x")
@@ -317,24 +338,24 @@ class SurroundUI:
         pane.add(left, weight=2)
         pane.add(right, weight=3)
 
-        ttk.Label(left, text="카메라 상태", font=("Sans", 11, "bold")).pack(anchor="w")
+        ttk.Label(left, text="카메라 상태", font=(UI_FONT, 11, "bold")).pack(anchor="w")
         self.camera_tree = ttk.Treeview(left, columns=("topic", "image", "cal"), show="headings", height=9)
         for column, text, width in (("topic", "카메라 / topic", 260), ("image", "촬영", 55), ("cal", "보정 방식", 110)):
             self.camera_tree.heading(column, text=text)
             self.camera_tree.column(column, width=width, stretch=column == "topic")
         self.camera_tree.pack(fill="x", pady=(4, 10))
-        ttk.Label(left, text="작업 로그 (실패 시 원인과 조치)", font=("Sans", 11, "bold")).pack(anchor="w")
+        ttk.Label(left, text="작업 로그 (실패 시 원인과 조치)", font=(UI_FONT, 11, "bold")).pack(anchor="w")
         self.log = tk.Text(left, height=20, wrap="word", bg="#101827", fg="#e5e7eb", insertbackground="white")
         self.log.pack(fill="both", expand=True, pady=(4, 0))
         self.log.tag_configure("error", foreground="#fca5a5")
         self.log.tag_configure("ok", foreground="#86efac")
 
-        ttk.Label(right, text="합성 Preview", font=("Sans", 11, "bold")).pack(anchor="w")
+        ttk.Label(right, text="합성 Preview", font=(UI_FONT, 11, "bold")).pack(anchor="w")
         self.preview = ttk.Label(right, text="촬영·보정 후 preview가 여기에 표시됩니다.", anchor="center")
         self.preview.pack(fill="both", expand=True, pady=(4, 0))
 
         self.reload_config()
-        self.root.after(100, self.poll_events)
+        self.poll_after = self.root.after(100, self.poll_events)
 
     def append_log(self, text: str):
         tag = "error" if "FAIL" in text or "ERROR" in text else "ok" if "[OK]" in text else ""
@@ -462,7 +483,7 @@ class SurroundUI:
                     self.display_image(event[1])
         except queue.Empty:
             pass
-        self.root.after(100, self.poll_events)
+        self.poll_after = self.root.after(100, self.poll_events)
 
     def capture(self):
         self.run_task("동기 카메라 촬영", "surround-capture", ["--config", str(self.config_path)])
@@ -614,6 +635,12 @@ class SurroundUI:
             self.preview.configure(image=self.preview_photo, text="")
 
     def close(self):
+        if getattr(self, "poll_after", None):
+            try:
+                self.root.after_cancel(self.poll_after)
+            except Exception:
+                pass
+            self.poll_after = None
         if self.task and self.task.poll() is None:
             self.task.terminate()
         if self.realtime and self.realtime.poll() is None:

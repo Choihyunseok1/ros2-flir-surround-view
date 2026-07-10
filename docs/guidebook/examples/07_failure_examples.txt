@@ -1,0 +1,16 @@
+[FAIL] front_right: 수신 0장 - topic /flir/front_right/image_raw 없음/드라이버 정지/QoS 불일치
+조치: 전체 진단 또는 surround-doctor --ros로 topic 이름과 타입을 확인하세요.
+
+[FAIL] 모두 수신했지만 timestamp 차이 287.4 ms가 허용값을 초과했습니다.
+조치: 카메라 timestamp가 같은 clock을 쓰는지 확인하고, 정상인데 약간 넘을 때만 sync_slop_sec를 늘리세요.
+
+[대기] rear: 격자 미검출 - 너무 어두움(평균 22/255): 노출/조명을 올리세요
+
+[대기] left_rear: 격자는 검출했지만 빨간 방향 마커가 안 보여 방향이 확정된 이웃 카메라와 특징점으로 연결 시도
+
+자동 연결 실패: auxiliary
+원인: 전체 격자가 보이지 않고, 보정된 이웃 영상과 신뢰할 특징점도 부족합니다.
+조치: 이웃 영상의 겹침/초점/노출을 확인한 뒤 최소 수동 보정으로 같은 바닥점 4개 이상을 지정하세요.
+
+No synchronized BEV frame received in 3 s.
+조치: '1. 카메라 촬영' 또는 surround-doctor --ros를 실행하고 topic/timestamp 차이를 확인하세요.

@@ -1,0 +1,10 @@
+# committed sample_data 7-camera 자동 calibration
+[OK] cam_0: 격자 자동 검출, 재투영 오차 0.30px, 빨간 방향 마커 확인
+[OK] cam_1: 격자 자동 검출, 재투영 오차 0.14px, 빨간 방향 마커 확인
+[OK] cam_2: 격자 자동 검출, 재투영 오차 0.11px, 빨간 방향 마커 확인
+[OK] cam_3: 격자 자동 검출, 재투영 오차 0.32px, 빨간 방향 마커 확인
+[OK] cam_4: 격자 자동 검출, 재투영 오차 0.32px, 빨간 방향 마커 확인
+[OK] cam_5: 격자 자동 검출, 재투영 오차 0.31px, 빨간 방향 마커 확인
+[OK] cam_6: 격자 자동 검출, 재투영 오차 0.21px, 빨간 방향 마커 확인
+Calibration saved: ~/.ros/surround_view/calibration.yaml
+Preview saved: ~/.ros/surround_view/preview.jpg

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="950" viewBox="0 0 1500 950">
+  <defs>
+    <pattern id="checker" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#f8fafc"/><rect width="60" height="60" fill="#111827"/><rect x="60" y="60" width="60" height="60" fill="#111827"/></pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2563eb"/></marker>
+    <style>text{font-family:'Noto Sans CJK KR',sans-serif}.title{font-size:38px;font-weight:800;fill:#0f172a}.label{font-size:24px;font-weight:700;fill:#0f172a}.body{font-size:21px;fill:#334155}.dim{stroke:#2563eb;stroke-width:4;fill:none;marker-start:url(#arrow);marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1500" height="950" rx="30" fill="#eef2f7"/>
+  <text x="70" y="72" class="title">권장 바닥 격자: 10×7 칸 / 내부 교차점 9×6</text>
+  <rect x="220" y="170" width="900" height="630" fill="url(#checker)" stroke="#0f172a" stroke-width="8"/>
+  <circle cx="165" cy="115" r="34" fill="#ef2020" stroke="#991b1b" stroke-width="6"/>
+  <path d="M185 135 L250 195" stroke="#ef2020" stroke-width="5" marker-end="url(#arrow)"/>
+  <text x="70" y="118" class="label">빨간 방향 마커</text><text x="70" y="148" class="body">기준 모서리 바깥에 부착</text>
+  <path d="M220 850 H1120" class="dim"/><text x="550" y="895" class="label">10 × square_size_m</text>
+  <path d="M1175 170 V800" class="dim"/><text x="1210" y="470" class="label" transform="rotate(90 1210 470)">7 × square_size_m</text>
+  <g fill="#22c55e"><circle cx="310" cy="260" r="7"/><circle cx="400" cy="260" r="7"/><circle cx="490" cy="260" r="7"/><circle cx="580" cy="260" r="7"/><circle cx="670" cy="260" r="7"/><circle cx="760" cy="260" r="7"/><circle cx="850" cy="260" r="7"/><circle cx="940" cy="260" r="7"/><circle cx="1030" cy="260" r="7"/></g>
+  <text x="1190" y="720" class="body">초록 점: 내부 교차점 예시</text>
+  <rect x="1190" y="195" width="245" height="190" rx="18" fill="#dbeafe" stroke="#60a5fa" stroke-width="3"/>
+  <text x="1215" y="235" class="label">현장 팁</text><text x="1215" y="275" class="body">• 무광 재질</text><text x="1215" y="312" class="body">• 바닥에 완전히 밀착</text><text x="1215" y="349" class="body">• 빨간 표시는 크게</text>
+</svg>

@@ -1,0 +1,7 @@
+# committed sample_data 1280x960, 현재 검증 호스트
+최초 remap/feather 캐시 생성 포함: 640.9 ms
+캐시 메모리: 82.0 MiB
+합성 중앙값: 106.6 ms (9.4 FPS), p95 109.2 ms
+
+# 값은 차량 CPU, 입력 해상도, output.size에 따라 달라집니다.
+# FPS가 부족하면 output.size를 먼저 낮추고 반드시 다시 calibration합니다.

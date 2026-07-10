@@ -1,0 +1,10 @@
+# 동일 형식의 실차 7-camera 동기 촬영 성공 예시
+카메라 7대 동기 프레임 대기 중 (허용 차이 120 ms, 제한 15.0 s)
+[OK] front: /home/user/surround_capture/front.png
+[OK] front_right: /home/user/surround_capture/front_right.png
+[OK] right_rear: /home/user/surround_capture/right_rear.png
+[OK] rear: /home/user/surround_capture/rear.png
+[OK] left_rear: /home/user/surround_capture/left_rear.png
+[OK] front_left: /home/user/surround_capture/front_left.png
+[OK] auxiliary: /home/user/surround_capture/auxiliary.png
+동기 촬영 완료: timestamp 차이 0.0 ms
