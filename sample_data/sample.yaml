@@ -1,0 +1,84 @@
+intrinsic_file: null
+calibration_file: calibration.yaml
+cameras:
+- name: cam_0
+  topic: /cam_0/image_raw
+  path: cam_0.png
+  intrinsic: null
+- name: cam_1
+  topic: /cam_1/image_raw
+  path: cam_1.png
+  intrinsic: null
+- name: cam_2
+  topic: /cam_2/image_raw
+  path: cam_2.png
+  intrinsic: null
+- name: cam_3
+  topic: /cam_3/image_raw
+  path: cam_3.png
+  intrinsic: null
+- name: cam_4
+  topic: /cam_4/image_raw
+  path: cam_4.png
+  intrinsic: null
+- name: cam_5
+  topic: /cam_5/image_raw
+  path: cam_5.png
+  intrinsic: null
+- name: cam_6
+  topic: /cam_6/image_raw
+  path: cam_6.png
+  intrinsic: null
+calibration:
+  grid:
+    inner_corners:
+    - 9
+    - 6
+    square_size_m: 0.4
+    pixels_per_meter: 150
+    origin_px:
+    - 370
+    - 300
+  feature_fallback:
+    enabled: true
+    max_features: 4000
+    ratio_test: 0.72
+    min_matches: 16
+    ransac_threshold_px: 3.0
+  manual_pairs:
+  - - cam_0
+    - cam_1
+  - - cam_1
+    - cam_2
+  - - cam_2
+    - cam_3
+  - - cam_3
+    - cam_4
+  - - cam_4
+    - cam_5
+  - - cam_5
+    - cam_6
+  - - cam_6
+    - cam_0
+output:
+  size:
+  - 1280
+  - 960
+  topic: /surround_view/image
+  frame_id: base_link
+  preview_path: result_preview.jpg
+  feather_px: 50
+  exposure_compensation: true
+  car_mask:
+  - - 535
+    - 390
+  - - 745
+    - 390
+  - - 745
+    - 570
+  - - 535
+    - 570
+  car_mask_color:
+  - 42
+  - 42
+  - 46

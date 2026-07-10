@@ -1,0 +1,46 @@
+# FLIR 동일 모델 카메라 7대 예시. cameras 항목은 2대 이상이면 자유롭게 증감할 수 있습니다.
+intrinsic_file: ../flir_intrinsic_calibration.txt
+calibration_file: ~/.ros/surround_view/calibration.yaml
+
+cameras:
+  - {name: front,       topic: /flir/front/image_raw,       path: ~/surround_capture/front.png,       intrinsic: 0}
+  - {name: front_right, topic: /flir/front_right/image_raw, path: ~/surround_capture/front_right.png, intrinsic: 0}
+  - {name: right_rear,  topic: /flir/right_rear/image_raw,  path: ~/surround_capture/right_rear.png,  intrinsic: 0}
+  - {name: rear,        topic: /flir/rear/image_raw,        path: ~/surround_capture/rear.png,        intrinsic: 0}
+  - {name: left_rear,   topic: /flir/left_rear/image_raw,   path: ~/surround_capture/left_rear.png,   intrinsic: 0}
+  - {name: front_left,  topic: /flir/front_left/image_raw,  path: ~/surround_capture/front_left.png,  intrinsic: 0}
+  - {name: auxiliary,   topic: /flir/auxiliary/image_raw,   path: ~/surround_capture/auxiliary.png,   intrinsic: 0}
+
+calibration:
+  grid:
+    # 검정/흰색 체커보드의 '내부 교차점' 개수 (가로, 세로)
+    inner_corners: [9, 6]
+    square_size_m: 0.40
+    pixels_per_meter: 160
+    # 첫 내부 교차점이 놓일 BEV 픽셀 좌표
+    origin_px: [160, 280]
+  feature_fallback:
+    enabled: true
+    max_features: 5000
+    ratio_test: 0.72
+    min_matches: 18
+    ransac_threshold_px: 3.0
+  # 자동 연결 실패 시 이웃 카메라끼리 최소 수동 보정하는 순서
+  manual_pairs:
+    - [front, front_right]
+    - [front_right, right_rear]
+    - [right_rear, rear]
+    - [rear, left_rear]
+    - [left_rear, front_left]
+    - [front_left, front]
+    - [auxiliary, front]
+
+output:
+  size: [1280, 1280]
+  topic: /surround_view/image
+  frame_id: base_link
+  preview_path: ~/.ros/surround_view/preview.jpg
+  feather_px: 55
+  exposure_compensation: true
+  car_mask: [[500, 470], [780, 470], [780, 810], [500, 810]]
+  car_mask_color: [38, 38, 42]
