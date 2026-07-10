@@ -24,7 +24,10 @@ def load_images(config: AppConfig) -> dict[str, object]:
     for camera in config.cameras:
         image = cv2.imread(str(camera.path), cv2.IMREAD_COLOR)
         if image is None:
-            raise CalibrationError(f"cannot read {camera.name} image: {camera.path}")
+            raise CalibrationError(
+                f"{camera.name} 영상을 읽을 수 없습니다: {camera.path}\n"
+                "조치: UI의 '1. 카메라 촬영'을 누르거나 config의 path와 파일 권한을 확인하세요."
+            )
         images[camera.name] = image
     return images
 
@@ -66,6 +69,8 @@ def calibrate_main(argv: list[str] | None = None) -> int:
         result, prepared = calibrator.calibrate(
             images, collect_correspondences if args.manual else None
         )
+        for message in calibrator.messages:
+            print(message)
         save_calibration(result, config.calibration_file)
         composer = SurroundComposer(config, result, calibrator.undistorter)
         preview = composer.compose(prepared, already_undistorted=True)

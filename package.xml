@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematyp="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>surround_view</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>Lightweight automatic multi-camera parking surround view for ROS2 Humble classes.</description>
   <maintainer email="choihyunseok1@users.noreply.github.com">Choihyunseok1</maintainer>
   <license>MIT</license>
@@ -16,6 +16,7 @@
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-opencv</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-tk</exec_depend>
 
   <test_depend>ament_pytest</test_depend>
   <test_depend>python3-pytest</test_depend>

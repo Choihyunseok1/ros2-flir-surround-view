@@ -17,6 +17,13 @@ class IntrinsicCalibration:
     image_size: tuple[int, int]
 
 
+@dataclass(frozen=True)
+class ScaledIntrinsic:
+    camera_matrix: np.ndarray
+    distortion: np.ndarray
+    new_camera_matrix: np.ndarray
+
+
 def load_intrinsics(path: str | Path) -> dict[str, IntrinsicCalibration]:
     text = Path(path).read_text(encoding="utf-8")
     resolution = re.search(r"Resolution:\s*(\d+)\s*x\s*(\d+)", text)
@@ -58,16 +65,14 @@ class Undistorter:
     def __init__(self, calibrations: dict[str, IntrinsicCalibration]):
         self.calibrations = calibrations
         self._maps: dict[tuple[str, int, int], tuple[np.ndarray, np.ndarray]] = {}
+        self._models: dict[tuple[str, int, int], ScaledIntrinsic] = {}
 
-    def apply(self, image: np.ndarray, key: str | int | None) -> np.ndarray:
-        if key is None:
-            return image
+    def model(self, key: str | int, width: int, height: int) -> ScaledIntrinsic:
         calibration = self.calibrations.get(str(key))
         if calibration is None:
             raise KeyError(f"intrinsic calibration '{key}' was not found")
-        height, width = image.shape[:2]
         cache_key = str(key), width, height
-        if cache_key not in self._maps:
+        if cache_key not in self._models:
             scale_x = width / calibration.image_size[0]
             scale_y = height / calibration.image_size[1]
             matrix = calibration.camera_matrix.copy()
@@ -76,11 +81,25 @@ class Undistorter:
             new_matrix, _ = cv2.getOptimalNewCameraMatrix(
                 matrix, calibration.distortion, (width, height), 0.0, (width, height)
             )
+            self._models[cache_key] = ScaledIntrinsic(
+                camera_matrix=matrix,
+                distortion=calibration.distortion,
+                new_camera_matrix=new_matrix,
+            )
+        return self._models[cache_key]
+
+    def apply(self, image: np.ndarray, key: str | int | None) -> np.ndarray:
+        if key is None:
+            return image
+        height, width = image.shape[:2]
+        cache_key = str(key), width, height
+        if cache_key not in self._maps:
+            model = self.model(key, width, height)
             self._maps[cache_key] = cv2.initUndistortRectifyMap(
-                matrix,
-                calibration.distortion,
+                model.camera_matrix,
+                model.distortion,
                 None,
-                new_matrix,
+                model.new_camera_matrix,
                 (width, height),
                 cv2.CV_32FC1,
             )
