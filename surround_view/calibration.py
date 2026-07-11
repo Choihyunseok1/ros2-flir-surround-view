@@ -367,11 +367,11 @@ class AutoCalibrator:
         manual_linker: ManualLinker,
     ) -> None:
         pairs = list(self.config.manual_pairs)
-        attempted: set[tuple[str, str]] = set()
+        attempted: set[frozenset[str]] = set()
         while len(result.cameras) < len(self.config.cameras):
             selected: tuple[str, str] | None = None
             for first, second in pairs:
-                if (first, second) in attempted:
+                if frozenset((first, second)) in attempted:
                     continue
                 first_ready = first in result.cameras
                 second_ready = second in result.cameras
@@ -382,15 +382,31 @@ class AutoCalibrator:
                 unresolved = [name for name in self.config.camera_names if name not in result.cameras]
                 if not unresolved:
                     return
-                selected = unresolved[0], next(iter(result.cameras))
+                candidates = [
+                    (source, reference)
+                    for source in unresolved
+                    for reference in result.cameras
+                    if frozenset((source, reference)) not in attempted
+                ]
+                if not candidates:
+                    return
+                selected = candidates[0]
             source_name, reference_name = selected
-            attempted.add((source_name, reference_name))
+            attempted.add(frozenset((source_name, reference_name)))
             points = manual_linker(
                 images[source_name], images[reference_name], source_name, reference_name
             )
             if points is None:
+                self.messages.append(
+                    f"[취소] {source_name} ↔ {reference_name}: 수동 calibration 중단"
+                )
                 break
             source_points, reference_points = points
+            if len(source_points) == 0 or len(reference_points) == 0:
+                self.messages.append(
+                    f"[건너뜀] {source_name} ↔ {reference_name}: 사용자가 대응점 없음(N)으로 지정"
+                )
+                continue
             relative, mask = cv2.findHomography(source_points, reference_points, cv2.RANSAC, 3.0)
             if relative is None or mask is None or int(mask.sum()) < 4:
                 continue

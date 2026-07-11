@@ -85,6 +85,34 @@ def test_feature_fallback_connects_camera_without_grid_detection(tmp_path: Path,
     assert extract_count == 7
 
 
+def test_manual_no_overlap_skips_pair_and_tries_another_reference(tmp_path: Path):
+    config_path = generate_dataset(tmp_path / "manual_skip", camera_count=3, calibrate=False)
+    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    raw["calibration"]["manual_pairs"] = [["cam_0", "cam_1"], ["cam_0", "cam_2"]]
+    config_path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    config = load_config(config_path)
+    engine = AutoCalibrator(config)
+    result = CalibrationResult(config.output.size)
+    result.cameras["cam_0"] = CameraCalibration(np.eye(3), "grid")
+    calls = []
+    square = np.float32([[10, 10], [110, 10], [110, 110], [10, 110]])
+
+    def linker(_source, _reference, source_name, reference_name):
+        calls.append((source_name, reference_name))
+        if (source_name, reference_name) == ("cam_1", "cam_0"):
+            empty = np.empty((0, 2), dtype=np.float32)
+            return empty, empty.copy()
+        return square, square.copy()
+
+    images = {name: np.zeros((120, 120, 3), np.uint8) for name in config.camera_names}
+    engine._connect_manually(images, result, linker)
+
+    assert set(result.cameras) == set(config.camera_names)
+    assert calls[:2] == [("cam_1", "cam_0"), ("cam_2", "cam_0")]
+    assert calls[2] == ("cam_1", "cam_2")
+    assert any("대응점 없음(N)" in message for message in engine.messages)
+
+
 def test_offline_cli_uses_saved_homographies(tmp_path: Path):
     config_path = generate_dataset(tmp_path / "offline", camera_count=3, calibrate=True)
     output_path = tmp_path / "offline_result.png"
