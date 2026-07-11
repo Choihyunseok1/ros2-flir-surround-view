@@ -6,7 +6,7 @@ package_name = "surround_view"
 
 setup(
     name=package_name,
-    version="0.2.0",
+    version="0.3.0",
     packages=find_packages(exclude=["test"]),
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
@@ -30,7 +30,8 @@ setup(
             "surround-doctor = surround_view.doctor:doctor_main",
             "surround-benchmark = surround_view.benchmark:benchmark_main",
             "surround-bev-tune = surround_view.bev_tuner:tune_main",
-            "surround-ui = surround_view.ui:ui_main",
+            "surround-ui = surround_view.simple_ui:simple_ui_main",
+            "surround-advanced-ui = surround_view.ui:ui_main",
             "surround-ros = surround_view.ros_node:main",
             "surround-generate-sample = surround_view.synthetic:main",
         ],

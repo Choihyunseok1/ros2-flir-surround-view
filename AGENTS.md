@@ -21,17 +21,17 @@ This repository is already a complete planar parking surround-view MVP. Prefer o
 
 In the UI the normal flow is exactly:
 
-1. `간편 설정` — verify camera names/topics/paths/output size.
-2. `1. 카메라 촬영` — capture one synchronized frame from every ROS topic.
-3. `2. 자동 보정` — save calibration and show the preview.
-4. `3. 실시간 시작` — publish the surround image.
+1. Enter camera count, grid size, square size, BEV scale, and output size.
+2. Drag cameras around the top-view car and adjust approximate yaw with the wheel/slider.
+3. Click `캘리브레이션 시작`; the default UI saves, captures synchronized ROS frames, calibrates, and shows the BEV automatically.
 
-Use `전체 진단` and read its `조치:` text before changing anything. Use the manual/refine buttons only when automatic calibration reports unresolved cameras or the preview has a local seam.
+The default `surround-ui` is intentionally simple. `surround-advanced-ui` is only for diagnostics/manual fallback. Read the displayed cause and action before changing code.
 
 ## Important files
 
 - `config/vehicle.yaml`: commented 7-camera default; runtime values have safe defaults.
-- `surround_view/ui.py`: single vehicle UI and simple settings editor.
+- `surround_view/simple_ui.py`: default one-screen layout/numeric/one-click calibration UI.
+- `surround_view/ui.py`: advanced diagnostics/manual/runtime UI.
 - `surround_view/bev_tuner.py`: direct BEV layer/corner homography editor; prefer this for local seam correction.
 - `surround_view/capture.py`: timestamp-checked ROS snapshot capture.
 - `surround_view/calibration.py`: grid, cached feature fallback, quality explanations.
