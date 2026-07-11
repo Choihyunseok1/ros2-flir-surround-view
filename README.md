@@ -2,8 +2,6 @@
 
 ROS2 Humble 차량 PC에서 동일 모델 FLIR 카메라 여러 대의 영상을 평면 homography로 정렬하는 수업용 주차 surround-view MVP입니다. 기본 설정은 7대지만 `cameras` 목록은 2대 이상이면 자유롭게 증감할 수 있습니다.
 
-📘 **상세 실차 작업서:** [ROS2 FLIR Surround View 실차 설치·보정 가이드북 PDF](docs/guidebook/ROS2_FLIR_Surround_View_실차_가이드북.pdf) — 실제 UI 화면, 7대 예시 과정, BEV 직접 조정, 실패 진단과 현장 팁을 포함한 A4 28쪽 문서입니다.
-
 ![7-camera synthetic calibration 결과](sample_data/result_preview.jpg)
 
 정밀 3D 측정, 차량 자세 추정, 자율주차 제어를 목표로 하지 않습니다. 평평한 바닥에서 카메라를 고정한 뒤, 큰 체커보드형 바닥 격자를 한 번 촬영하고 저장된 homography를 계속 재사용하는 구조입니다.
@@ -23,9 +21,15 @@ cd ~/ros2_ws/src/ros2-flir-surround-view
 ~/.local/bin/surround-view-ui
 ```
 
-UI의 기본 순서는 **1. 카메라 촬영 → 2. 자동 보정 → 3. 실시간 시작**입니다. 사용자가 ROS 명령으로 이미지를 따로 저장하거나 homography/extrinsic을 입력할 필요가 없습니다. 카메라 수, 이름, topic, 이미지 경로, 출력 크기는 **간편 설정** 표에서 바꿉니다. **전체 카메라 화면 확인**은 설정된 모든 카메라의 최신 촬영 화면, topic, path, intrinsic, 보정 방식을 한 번에 카드로 보여줍니다. 실시간 시작 후에는 발행 BEV를 같은 UI 오른쪽에 약 3 FPS로 표시하므로 별도 rqt 창도 필수가 아닙니다. 자세한 한 장 설명은 [`QUICKSTART_KO.md`](QUICKSTART_KO.md), 오류별 조치는 [`docs/FAILURE_GUIDE_KO.md`](docs/FAILURE_GUIDE_KO.md)를 참고합니다.
+기본 화면에서 사용자가 하는 일은 세 가지뿐입니다.
 
-자동 결과에서 경계 일부만 어긋나면 **BEV에서 카메라 맞추기**를 엽니다. 합성 BEV 위에 선택 카메라의 실제 투영 경계와 네 모서리가 표시됩니다. 레이어 드래그는 이동, 모서리 드래그는 perspective, 휠은 0.25° 회전이며 ±0.5% 크기 버튼도 제공합니다. 저장하면 해당 homography와 전체 preview가 즉시 갱신됩니다. 어떤 카메라가 `grid`, `feature`, `manual`, `bev_tuned` 중 어느 방식으로 맞춰졌는지도 메인 표에서 확인할 수 있습니다.
+1. 카메라 대수와 격자/출력 수치를 입력합니다.
+2. 차량 탑뷰에서 카메라 아이콘을 드래그하고 휠 또는 slider로 대략적인 각도를 맞춥니다.
+3. **캘리브레이션 시작**을 누릅니다.
+
+버튼 한 번으로 설정 저장, ROS 동기 촬영, 격자/빨간 마커 검출, 이웃 특징점 연결, homography 저장과 BEV preview 생성까지 순서대로 실행합니다. 대략 배치는 자동 특징점 연결에서 이웃 카메라 우선순위를 정하는 데 사용하고, 정확한 정렬은 영상이 자동 계산합니다.
+
+자동이 실패하거나 특정 경계만 조금 어긋난 경우에만 **BEV 미세조정** 또는 **고급 화면**을 사용합니다. 자세한 오류표는 [`docs/FAILURE_GUIDE_KO.md`](docs/FAILURE_GUIDE_KO.md), 긴 참고 문서는 [선택 사항인 가이드북 PDF](docs/guidebook/ROS2_FLIR_Surround_View_실차_가이드북.pdf)입니다.
 
 ## 주요 기능
 
@@ -95,7 +99,7 @@ python3 -m pip install -e .
 
 [`config/vehicle.yaml`](config/vehicle.yaml)을 복사해 사용합니다. 평소 바꿀 항목은 카메라의 `name`, `topic`, 저장 영상 `path`, 그리고 `output.size` 정도입니다.
 
-자동 설치 후 실제 사용자 설정은 `~/.config/surround_view/config/vehicle.yaml`에 있으며, git pull이나 재설치가 기존 설정을 덮어쓰지 않습니다. UI의 **간편 설정**을 쓰는 것이 가장 빠릅니다.
+자동 설치 후 실제 사용자 설정은 `~/.config/surround_view/config/vehicle.yaml`에 있으며, git pull이나 재설치가 기존 설정을 덮어쓰지 않습니다. 기본 UI에서 카메라 대수·topic·경로·출력 크기를 바로 바꾸는 것이 가장 빠릅니다.
 
 ```yaml
 intrinsic_file: ../flir_intrinsic_calibration.txt
@@ -129,7 +133,7 @@ output:
 
 모든 카메라가 전체 격자를 볼 필요는 없지만, 적어도 한 대는 9×6 내부점을 모두 보아야 합니다. 이웃 카메라끼리는 체커보드 테두리, 바닥 얼룩, 테이프 표시처럼 구별 가능한 부분이 겹치게 설치하는 것이 좋습니다.
 
-UI의 **1. 카메라 촬영**은 모든 ROS Image topic에서 최신 프레임을 모으고 timestamp 차이가 `runtime.sync_slop_sec` 이내일 때만 각 `cameras[].path`에 원자적으로 저장합니다. topic을 못 받거나 timestamp가 안 맞으면 실패한 카메라 이름, 실제 시간 차이와 조치를 표시합니다. CLI는 다음과 같습니다.
+**캘리브레이션 시작**은 먼저 모든 ROS Image topic에서 최신 프레임을 모으고 timestamp 차이가 `runtime.sync_slop_sec` 이내일 때만 각 `cameras[].path`에 원자적으로 저장합니다. topic을 못 받거나 timestamp가 안 맞으면 실패한 카메라 이름, 실제 시간 차이와 조치를 표시합니다. 촬영 CLI는 다음과 같습니다.
 
 ```bash
 ros2 run surround_view surround-capture \
@@ -150,7 +154,7 @@ ros2 run surround_view surround-calibrate \
 
 모니터가 없는 차량 PC에서는 `--no-gui`를 붙입니다. preview 파일은 그대로 생성됩니다.
 
-통합 UI에서 실행하면 preview 파일을 저장한 뒤 같은 화면 오른쪽에 자동 표시합니다. 격자 검출이 실패하면 카메라별 밝기, 대비, 선명도와 예상 원인이 로그에 표시됩니다.
+기본 UI에서 실행하면 preview 파일을 저장한 뒤 완료 창에 바로 표시합니다. 격자 검출이 실패하면 카메라별 밝기, 대비, 선명도와 예상 원인이 로그에 표시됩니다.
 
 ## 최소 수동 보정
 
@@ -166,7 +170,7 @@ GUI 왼쪽 영상에서 바닥점을 클릭하고 오른쪽 영상에서 같은 
 
 전체 preview에서 특정 카메라 경계만 어긋났다면 그 카메라만 이웃 기준으로 다시 맞춥니다.
 
-가장 직관적인 방법은 통합 UI의 **BEV에서 카메라 맞추기**입니다. 선택 레이어를 55% 강조한 상태에서 바닥 선을 직접 맞추고, 카메라별 자동값 복원과 마지막 조작 취소를 사용할 수 있습니다. CLI로 편집기를 직접 열 수도 있습니다.
+가장 직관적인 방법은 기본 UI의 **BEV 미세조정**입니다. 선택 레이어를 55% 강조한 상태에서 바닥 선을 직접 맞추고, 카메라별 자동값 복원과 마지막 조작 취소를 사용할 수 있습니다. CLI로 편집기를 직접 열 수도 있습니다.
 
 ```bash
 ros2 run surround_view surround-bev-tune \
@@ -216,7 +220,7 @@ ros2 run rqt_image_view rqt_image_view /surround_view/image
 
 ## 진단과 성능 확인
 
-UI의 **전체 진단**은 config, 동일 intrinsic, 저장 영상과 품질, calibration 무결성, 예상 캐시 메모리, 실제 ROS topic/type을 한 번에 검사합니다. `[FAIL]` 또는 `[WARN]` 줄의 `조치:`를 따르면 됩니다.
+기본 UI의 **고급 화면 → 전체 진단**은 config, 동일 intrinsic, 저장 영상과 품질, calibration 무결성, 예상 캐시 메모리, 실제 ROS topic/type을 한 번에 검사합니다. `[FAIL]` 또는 `[WARN]` 줄의 `조치:`를 따르면 됩니다.
 
 ```bash
 ros2 run surround_view surround-doctor \

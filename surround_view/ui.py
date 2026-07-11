@@ -19,7 +19,9 @@ from .calibration import load_calibration
 from .config import load_config
 
 
-UI_FONT = "Noto Sans CJK KR"
+# Ubuntu 22.04/Tk 기본 설치에서도 한글 글리프를 제공하는 X11 폰트 별칭이다.
+# 별도 폰트 패키지가 없어도 차량 PC에서 UI가 네모(□)로 표시되지 않는다.
+UI_FONT = "gothic"
 
 
 def apply_ui_style(root):

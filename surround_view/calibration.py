@@ -313,6 +313,9 @@ class AutoCalibrator:
         unresolved = set(self.config.camera_names) - set(result.cameras)
         if not unresolved:
             return
+        neighbor_edges = {
+            frozenset(pair) for pair in self.config.manual_pairs
+        }
         feature_sets = {
             name: extract_features(image, self.config) for name, image in images.items()
         }
@@ -326,8 +329,19 @@ class AutoCalibrator:
                     if matched is None:
                         continue
                     relative, inliers, ratio = matched
+                    layout_bonus = (
+                        1.25
+                        if frozenset((source_name, reference_name)) in neighbor_edges
+                        else 1.0
+                    )
                     candidates.append(
-                        (inliers * ratio, source_name, reference_name, relative, inliers)
+                        (
+                            inliers * ratio * layout_bonus,
+                            source_name,
+                            reference_name,
+                            relative,
+                            inliers,
+                        )
                     )
             if not candidates:
                 break
